@@ -1,0 +1,92 @@
+# Enterprise Intelligent Knowledge Assistant — Adaptive Beige · Black · Orange Theme
+# Follows device Light/Dark preference automatically, with an in-app toggle inside the sidebar.
+
+[theme]
+# Typography: Editorial display serif + crisp geometric sans + technical mono
+headingFont = "Fraunces:https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap"
+font = "'DM Sans':https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
+codeFont = "'IBM Plex Mono':https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+baseFontSize = 14
+baseFontWeight = 400
+codeFontSize = "0.85rem"
+codeFontWeight = 400
+headingFontSizes = ["32px", "23px", "18px", "15px", "14px", "12px"]
+headingFontWeights = [600, 600, 600, 600, 500, 500]
+baseRadius = "14px"
+buttonRadius = "10px"
+showWidgetBorder = true
+showSidebarBorder = true
+linkUnderline = false
+chartCategoricalColors = ["#F26419", "#C9470A", "#C9A678", "#5A5146", "#246B43", "#B32D22", "#EFE5D4"]
+chartSequentialColors = ["#211E1A", "#38271B", "#5B341B", "#854116", "#B34E12", "#E05E14", "#F26419", "#FF8B47", "#E6C7A3", "#EFE5D4"]
+
+# ── LIGHT MODE (Warm Beige canvas · Obsidian Black ink · Burnt Orange accent) ──
+[theme.light]
+primaryColor = "#C9470A"
+backgroundColor = "#F4ECE0"
+secondaryBackgroundColor = "#EAE0CE"
+textColor = "#141311"
+linkColor = "#A63806"
+codeTextColor = "#141311"
+codeBackgroundColor = "#E2D5BE"
+borderColor = "#D1C2A8"
+dataframeBorderColor = "#D1C2A8"
+dataframeHeaderBackgroundColor = "#E2D5BE"
+orangeColor = "#C9470A"
+orangeBackgroundColor = "#F6E0D1"
+orangeTextColor = "#852D05"
+greenColor = "#246B43"
+greenBackgroundColor = "#DCECE1"
+greenTextColor = "#174A2E"
+redColor = "#B32D22"
+redBackgroundColor = "#F5DCD9"
+redTextColor = "#7F1D15"
+yellowColor = "#9C6B0D"
+grayColor = "#5A5146"
+
+[theme.light.sidebar]
+backgroundColor = "#141311"
+secondaryBackgroundColor = "#201E1A"
+codeBackgroundColor = "#26231D"
+codeTextColor = "#F4ECE0"
+textColor = "#F4ECE0"
+borderColor = "#2E2A24"
+primaryColor = "#F26419"
+linkColor = "#FF9354"
+
+# ── DARK MODE (Matte Obsidian canvas · Warm Beige ink · Ember Orange accent) ──
+[theme.dark]
+primaryColor = "#D4520F"
+backgroundColor = "#0E0D0B"
+secondaryBackgroundColor = "#171512"
+textColor = "#EFE5D4"
+linkColor = "#FF8B47"
+codeTextColor = "#F5E9D6"
+codeBackgroundColor = "#211E1A"
+borderColor = "#302B24"
+dataframeBorderColor = "#302B24"
+dataframeHeaderBackgroundColor = "#211E1A"
+orangeColor = "#F26419"
+orangeBackgroundColor = "#362014"
+orangeTextColor = "#FFB082"
+greenColor = "#3FB978"
+greenBackgroundColor = "#142B1E"
+greenTextColor = "#8CE0B0"
+redColor = "#E55B4D"
+redBackgroundColor = "#331815"
+redTextColor = "#F5A39A"
+yellowColor = "#E3B341"
+grayColor = "#B8AC99"
+
+[theme.dark.sidebar]
+backgroundColor = "#EAE0CE"
+secondaryBackgroundColor = "#DFD3BC"
+codeBackgroundColor = "#D7C9AE"
+codeTextColor = "#141311"
+textColor = "#141311"
+borderColor = "#C9BA9E"
+primaryColor = "#C9470A"
+linkColor = "#A63806"
+
+[client]
+toolbarMode = "minimal"
