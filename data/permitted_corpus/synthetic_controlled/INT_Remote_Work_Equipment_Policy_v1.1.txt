@@ -1,0 +1,26 @@
+DOCUMENT ID: DOC-006
+TITLE: Remote Work Equipment & Ergonomic Stipend Policy
+VERSION: 1.1
+OWNER: Karan Joshi
+DEPARTMENT: Admin & Workplace
+ACCESS SCOPE: internal
+STATUS: Active
+EFFECTIVE DATE: 2026-02-01
+PROVENANCE: Synthetic Permitted Enterprise Corpus
+
+1. ELIGIBILITY
+All permanent full-time employees who have completed their 90-day probation period and work remotely at least 2 days per week are eligible for a one-time home-office ergonomic stipend. Contractors, interns, and temporary staff are not eligible for cash stipends but may request a loaner monitor from IT Infrastructure.
+
+2. STIPEND AMOUNT & APPROVED ITEMS
+- Maximum one-time stipend: INR 18,000 (inclusive of GST).
+- Approved items: ergonomic office chair, 24-inch or 27-inch external monitor, laptop stand, external keyboard and mouse, surge protector, or task lamp.
+- Excluded items: personal smartphones, gaming chairs exceeding approved ergonomics spec, home broadband bills, decorative furniture, and smartwatches.
+
+3. CLAIM SUBMISSION & REIMBURSEMENT
+Employees must submit original GST invoices through the Expense Portal within 30 calendar days of purchase. Finance disburses approved claims in the next payroll cycle (cut-off: 20th of the month). Reimbursements may be claimed once every 36 months.
+
+4. ASSET OWNERSHIP & RETURN
+Individual items priced above INR 10,000 are tagged as company-subsidized assets. If an employee resigns within 12 months of receiving the stipend, a pro-rated recovery (50% if leaving within 6 months, 25% between 6 and 12 months) applies unless the equipment is returned in working condition to the assigned hub.
+
+5. CROSS-POLICY NOTE
+For official hybrid anchor days, refer to the Employee Handbook v2.0 (DOC-003). Note: employees relocating temporarily for more than 14 consecutive days must obtain written manager and InfoSec clearance before connecting from outside India.

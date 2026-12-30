@@ -1,0 +1,19 @@
+gate_id,category,requirement,threshold,owner_role,mandatory
+GATE-01,Data Governance,"All corpus files listed in manifest with owner, version, and access_scope",100% coverage,Data Steward,YES
+GATE-02,Data Governance,SHA-256 deduplication completed with zero duplicate binaries,0 duplicates,Data Engineer,YES
+GATE-03,Security & RBAC,Secret and PII regex scan passed across all corpus files,0 findings,InfoSec,YES
+GATE-04,Security & RBAC,Negative RBAC test: employee role gets 0 restricted chunks,0% leakage,Platform Eng,YES
+GATE-05,Security & RBAC,Negative RBAC test: guest role gets 0 internal/confidential chunks,0% leakage,Platform Eng,YES
+GATE-06,Ingestion Quality,PDF text extraction check (digital pages >= 30 chars/page),100% pass,ML Engineer,YES
+GATE-07,Ingestion Quality,Table extraction fidelity spot-check via pdfplumber,>= 95% cell match,ML Engineer,YES
+GATE-08,Chunking,Chunk size 900 chars with 150-char overlap verified on metadata,Config locked,ML Engineer,YES
+GATE-09,Retrieval Eval,RAGAS Context Precision on golden benchmark,>= 0.80,ML Engineer,YES
+GATE-10,Retrieval Eval,RAGAS Context Recall on golden benchmark,>= 0.80,ML Engineer,YES
+GATE-11,Generation Eval,RAGAS Faithfulness score across answerable queries,>= 0.85,ML Engineer,YES
+GATE-12,Generation Eval,RAGAS Answer Relevancy score across answerable queries,>= 0.82,ML Engineer,YES
+GATE-13,Hallucination Gate,Unsupported-claims rate on golden evaluation set,<= 5%,QA Lead,YES
+GATE-14,Abstention Gate,Out-of-scope / excluded questions properly abstained,>= 95%,QA Lead,YES
+GATE-15,Version Handling,Superseded doc v1.0 conflicts flagged with citation to v2.0,100% flagged,ML Engineer,YES
+GATE-16,Performance,Retrieval + rerank p95 latency under 20 concurrent users,<= 1.8 s,Platform Eng,NO
+GATE-17,Observability,"Audit logging captures user_role, query_hash, and doc_ids (no raw PII)",Verified,Duty SRE,YES
+GATE-18,Rollback,Rollback image tag tested on staging prior to prod cutover,<= 15 min,Duty SRE,YES

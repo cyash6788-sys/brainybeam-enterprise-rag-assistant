@@ -1,0 +1,188 @@
+{
+  "policy_version": "2.0",
+  "effective_date": "2026-12-17",
+  "project": "Enterprise Intelligent Knowledge Assistant Using RAG, Transformers and Agentic AI",
+  "chunking_handoff_spec": {
+    "chunk_size_chars": 900,
+    "chunk_overlap_chars": 150
+  },
+  "supported_formats": {
+    ".pdf": {
+      "status": "supported",
+      "max_mb": 50,
+      "parser": "PyMuPDF + pdfplumber",
+      "min_chars_per_page": 30
+    },
+    ".docx": {
+      "status": "supported",
+      "max_mb": 20,
+      "parser": "python-docx"
+    },
+    ".md": {
+      "status": "supported",
+      "max_mb": 5,
+      "parser": "utf8_markdown_splitter"
+    },
+    ".txt": {
+      "status": "supported",
+      "max_mb": 5,
+      "parser": "utf8_text_loader"
+    },
+    ".csv": {
+      "status": "supported_controlled",
+      "max_mb": 10,
+      "parser": "pandas_csv_serializer",
+      "max_rows": 10000
+    }
+  },
+  "blocked_extensions": [
+    ".doc",
+    ".xls",
+    ".xlsm",
+    ".xlsx",
+    ".ppt",
+    ".pptx",
+    ".zip",
+    ".rar",
+    ".7z",
+    ".tar",
+    ".gz",
+    ".exe",
+    ".bat",
+    ".sh",
+    ".ps1",
+    ".js",
+    ".msi",
+    ".env",
+    ".pem",
+    ".key",
+    ".pfx",
+    ".crt",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".mp3",
+    ".mp4"
+  ],
+  "prefix_to_scope": {
+    "PUB_": "public",
+    "INT_": "internal",
+    "ENG_": "internal",
+    "HR_": "confidential",
+    "FIN_": "confidential",
+    "LEGAL_": "confidential",
+    "SEC_": "restricted"
+  },
+  "prefix_to_dept": {
+    "PUB_": "all",
+    "INT_": "all_employees",
+    "ENG_": "all_employees",
+    "HR_": "hr",
+    "FIN_": "finance",
+    "LEGAL_": "legal",
+    "SEC_": "security"
+  },
+  "role_access_matrix": {
+    "guest": {
+      "allowed_scopes": [
+        "public"
+      ],
+      "allowed_depts": [
+        "all"
+      ]
+    },
+    "employee": {
+      "allowed_scopes": [
+        "public",
+        "internal"
+      ],
+      "allowed_depts": [
+        "all",
+        "all_employees"
+      ]
+    },
+    "hr_staff": {
+      "allowed_scopes": [
+        "public",
+        "internal",
+        "confidential"
+      ],
+      "allowed_depts": [
+        "all",
+        "all_employees",
+        "hr"
+      ]
+    },
+    "finance_team": {
+      "allowed_scopes": [
+        "public",
+        "internal",
+        "confidential"
+      ],
+      "allowed_depts": [
+        "all",
+        "all_employees",
+        "finance"
+      ]
+    },
+    "manager": {
+      "allowed_scopes": [
+        "public",
+        "internal",
+        "confidential"
+      ],
+      "allowed_depts": [
+        "all",
+        "all_employees",
+        "hr",
+        "finance"
+      ]
+    },
+    "security_team": {
+      "allowed_scopes": [
+        "public",
+        "internal",
+        "restricted"
+      ],
+      "allowed_depts": [
+        "all",
+        "all_employees",
+        "security"
+      ]
+    },
+    "admin": {
+      "allowed_scopes": [
+        "public",
+        "internal",
+        "confidential",
+        "restricted"
+      ],
+      "allowed_depts": [
+        "all",
+        "all_employees",
+        "hr",
+        "finance",
+        "legal",
+        "security"
+      ]
+    }
+  },
+  "enforcement_contract": {
+    "pre_retrieval_filter": "_build_pgvector_where()",
+    "cache_key_scope": [
+      "user_role",
+      "allowed_depts",
+      "corpus_context_hash"
+    ],
+    "dedup_algorithm": "sha256",
+    "secret_pii_regex_patterns": {
+      "private_key_header": "-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----",
+      "openai_or_sk_key": "\\bsk-[A-Za-z0-9]{20,}\\b",
+      "aws_access_key": "\\bAKIA[0-9A-Z]{16}\\b",
+      "google_api_key": "\\bAIza[0-9A-Za-z\\-_]{35}\\b",
+      "pan_india": "\\b[A-Z]{5}[0-9]{4}[A-Z]\\b",
+      "aadhaar_india": "\\b[2-9][0-9]{3}\\s?[0-9]{4}\\s?[0-9]{4}\\b"
+    }
+  },
+  "corpus_strategy": "Hybrid: 12 Controlled Synthetic Multi-Format Docs + 8 Real Open-License Public Enterprise PDFs"
+}

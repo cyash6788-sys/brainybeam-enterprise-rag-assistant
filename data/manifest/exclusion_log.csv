@@ -1,0 +1,11 @@
+exclusion_id,sample_filename,format,risk_category,exclusion_reason,gate_triggered,disposition
+EXCL-001,Employee_Payroll_FY26.xlsx,.xlsx,PII & Compensation,Macro/Excel & Sensitive HR Data,Blocked at Format + Policy Gate,Exclude permanently; salary data lives only in HRMS.
+EXCL-002,prod_backend.env,.env,Secrets & Credentials,"API keys, DB passwords, JWT secrets",Blocked at Extension + Regex Gate,Security alert; rotate any exposed secret.
+EXCL-003,Legacy_Employment_Contract_2019.doc,.doc,Unsupported Format & PII,Legacy binary Word + personal terms,Blocked at Extension Allowlist,Do not ingest; convert only anonymized templates to .docx.
+EXCL-004,Signed_Customer_NDA_AcmeCorp.pdf,.pdf,Third-Party Legal,Confidential counterparty obligations,Excluded at Owner Review,Not permitted in general RAG knowledge base.
+EXCL-005,Scanned_Vendor_Receipts_Q1.pdf,.pdf (image),Low-Text / Scanned PDF,<30 chars/page + bank/GST invoice details,Deferred to Exception Queue,Requires OCR verification & PII redaction.
+EXCL-006,raw_support_tickets_dump.csv,.csv,Customer PII,"Contains customer emails, phones & ticket logs",Blocked at PII Density Scan,Anonymize and aggregate before analytical use.
+EXCL-007,Q3_FY27_Board_Fin_Draft.pptx,.pptx,Unreleased Financials,Format out of scope + material non-public info,Blocked at Format + Policy Gate,Excluded until publicly disclosed.
+EXCL-008,setup_agent_windows.ps1,.ps1,Executable Script,Arbitrary script execution risk,Blocked at MIME/Extension Denylist,Never ingest executable scripts.
+EXCL-009,backup_share_docs_2026.zip,.zip,Nested Archive,Zip-bomb / path-traversal / mixed contents,Blocked at Archive Policy,Unpack & scan individual files externally first.
+EXCL-010,Copyrighted_ML_Textbook_3rdEd.pdf,.pdf,IP / Copyright,Third-party copyrighted material without license,Excluded at Licensing Review,Not enterprise-owned or permitted for redistribution.

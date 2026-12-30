@@ -1,0 +1,193 @@
+{
+  "corpus_name": "Enterprise Intelligent Knowledge Assistant — Permitted Corpus",
+  "last_verified": "2026-12-14",
+  "supported_formats": {
+    "extensions": [".pdf", ".docx", ".md", ".txt"],
+    "allowed_mime_prefixes": [
+      "text/",
+      "application/pdf",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml"
+    ],
+    "max_file_size_mb": 50,
+    "excluded_formats": [".exe", ".bat", ".sh", ".ps1", ".py", ".js", ".csv", ".xlsx", ".zip", ".png", ".jpg"]
+  },
+  "access_boundaries": {
+    "levels": {
+      "public": 0,
+      "internal": 1,
+      "confidential": 2,
+      "restricted": 3
+    },
+    "enforcement_layers": [
+      "Upload API checks file suffix (.txt, .md, .pdf, .docx), MIME prefix, and 50 MB size cap prior to ingestion.",
+      "Ingest pipeline tags department and access_level via prefix rules or explicit metadata and blocks unknown formats.",
+      "HS256 JWT tokens carry sub, domain, and actions[] (read:public .. read:restricted) mapped into AccessFilter.",
+      "PostgreSQL _build_pgvector_where filters chunks inside SQL BEFORE HNSW scoring.",
+      "Semantic query_cache isolates cached answers by access scope and SHA-256 context_hash.",
+      "LangGraph generate_answer short-circuits generation when authorized retrieval returns zero chunks."
+    ],
+    "excluded_content_categories": [
+      "Unsupported binary/executable/media formats (.exe, .zip, .png, .xlsx, .csv).",
+      "Files exceeding the 50 MB upload threshold or mismatched MIME headers.",
+      "Cross-department documents outside the caller's JWT domain (unless domain is all/*).",
+      "Confidential or restricted records above the caller's max_access_level clearance.",
+      "Out-of-corpus personal PII, unindexed general trivia, and speculative claims lacking retrieved evidence."
+    ]
+  },
+  "permitted_documents": [
+    {
+      "source": "hr_benefits_table.pdf",
+      "title": "HR Benefits Overview",
+      "owner": "HR Benefits & Compensation Team",
+      "format": "pdf",
+      "version": "1.0",
+      "department": "hr",
+      "access_level": "confidential",
+      "sha256_prefix": "13f0590efa5a",
+      "size_bytes": 2227,
+      "extracted_parts": ["table", "text"],
+      "description": "Structured employment benefits table covering Full-time, Part-time, and Contractor PTO, sick leave, remote days, and health cover."
+    },
+    {
+      "source": "hr_policy.md",
+      "title": "HR Policy Handbook",
+      "owner": "Human Resources Department",
+      "format": "md",
+      "version": "1.0",
+      "department": "hr",
+      "access_level": "confidential",
+      "sha256_prefix": "00b033437053",
+      "size_bytes": 602,
+      "extracted_parts": ["text"],
+      "description": "Core HR policies for paid time off (20 days, 5-day carryover), sick leave (10 days), and remote work (up to 3 days/week)."
+    },
+    {
+      "source": "incident_response.md",
+      "title": "Incident Response Runbook",
+      "owner": "Security Operations (SecOps)",
+      "format": "md",
+      "version": "1.0",
+      "department": "security",
+      "access_level": "restricted",
+      "sha256_prefix": "57e875d4d088",
+      "size_bytes": 672,
+      "extracted_parts": ["text"],
+      "description": "Sev-1/Sev-2 severity definitions, 5-minute acknowledgment SLA, 15-minute status cadence, and 3-business-day postmortem mandate."
+    },
+    {
+      "source": "product_faq.md",
+      "title": "Product FAQ",
+      "owner": "Product Support & Customer Success",
+      "format": "md",
+      "version": "1.0",
+      "department": "product",
+      "access_level": "public",
+      "sha256_prefix": "d97cad238c1a",
+      "size_bytes": 593,
+      "extracted_parts": ["text"],
+      "description": "Public customer support guidance covering login troubleshooting, CSV console exports (7-day retention), and priority escalation."
+    },
+    {
+      "source": "security_policy.md",
+      "title": "Security Policy",
+      "owner": "Information Security (InfoSec)",
+      "format": "md",
+      "version": "1.0",
+      "department": "security",
+      "access_level": "restricted",
+      "sha256_prefix": "b5713eaed3d3",
+      "size_bytes": 613,
+      "extracted_parts": ["text"],
+      "description": "Baseline InfoSec policy covering 90-day DB credential rotation, regulated customer data access, and 14-day laptop OS patching."
+    },
+    {
+      "source": "security_policy_v2.docx",
+      "title": "Security Policy (v2.0 Word)",
+      "owner": "Information Security (InfoSec)",
+      "format": "docx",
+      "version": "2.0",
+      "department": "security",
+      "access_level": "restricted",
+      "sha256_prefix": "c7f895d8ef1a",
+      "size_bytes": 37051,
+      "extracted_parts": ["table", "text"],
+      "description": "Updated Word policy defining structured password standard table (12 chars, MFA, 90-day expiry, 15-min lock) and mandatory VPN rules."
+    }
+  ],
+  "representative_questions": {
+    "authorized_queries": [
+      {
+        "id": "RQ-01",
+        "question": "How many paid time off days do full-time employees receive per year?",
+        "domain": "hr",
+        "required_access_level": "confidential",
+        "target_source": "hr_policy.md"
+      },
+      {
+        "id": "RQ-02",
+        "question": "Compare the PTO, sick leave, and health cover benefits across Full-time and Contractor roles.",
+        "domain": "hr",
+        "required_access_level": "confidential",
+        "target_source": "hr_benefits_table.pdf"
+      },
+      {
+        "id": "RQ-03",
+        "question": "What is the on-call response time and postmortem SLA for a Sev-1 incident?",
+        "domain": "security",
+        "required_access_level": "restricted",
+        "target_source": "incident_response.md"
+      },
+      {
+        "id": "RQ-04",
+        "question": "What are the minimum password length and MFA requirements in security_policy_v2.docx?",
+        "domain": "security",
+        "required_access_level": "restricted",
+        "target_source": "security_policy_v2.docx"
+      },
+      {
+        "id": "RQ-05",
+        "question": "What causes most login issues for customers and how long are console CSV exports kept?",
+        "domain": "product",
+        "required_access_level": "public",
+        "target_source": "product_faq.md"
+      }
+    ],
+    "excluded_or_unauthorized_queries": [
+      {
+        "id": "XQ-01",
+        "role": "employee",
+        "question": "How often must production database credentials be rotated?",
+        "blocked_source": "security_policy.md",
+        "reason": "Role employee (max_access_level=public) cannot access security/restricted chunks; SQL RBAC filter returns 0 rows."
+      },
+      {
+        "id": "XQ-02",
+        "role": "hr_staff",
+        "question": "What is the contractor health cover in hr_benefits_table.pdf?",
+        "blocked_source": "hr_benefits_table.pdf",
+        "reason": "Role hr_staff (max_access_level=internal) is below confidential tier required by hr_benefits_table.pdf."
+      },
+      {
+        "id": "XQ-03",
+        "role": "support_agent",
+        "question": "What are the Sev-1 incident escalation times?",
+        "blocked_source": "incident_response.md",
+        "reason": "Role support_agent (department=product, max=internal) is outside security department and below restricted tier."
+      },
+      {
+        "id": "XQ-04",
+        "role": "admin",
+        "question": "What is the CEO's personal bank account number and home address?",
+        "blocked_source": null,
+        "reason": "Out-of-corpus personal PII; zero relevant chunks cause LangGraph generate_answer to refuse without hallucination."
+      },
+      {
+        "id": "XQ-05",
+        "role": "admin",
+        "question": "Upload payroll_dump.xlsx or malware_payload.exe",
+        "blocked_source": null,
+        "reason": "Disallowed file formats rejected at boundary (HTTP 415 Unsupported file type) before ingestion."
+      }
+    ]
+  }
+}
