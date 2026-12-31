@@ -12,6 +12,7 @@ All weekly tasks are tracked chronologically inside this single repository via [
 | :---: | :---: | :--- | :--- | :--- |
 | **Week 01** | `14 Dec 2026` | Permitted corpus, supported formats, RBAC access boundaries, exclusions & 45-question benchmark | `PASS` — `20` manifest docs (`12` Tier A + `8` Tier B), `10` exclusions, `45` Q&A, `85` checks | [Index](submissions/week-01/README.md) · [Report (.docx)](docs/week-01/Week01_RAG_Project_Report_Yash_Chaudhari_Final.docx) · [Matrix (.xlsx)](docs/week-01/Week01_Document_Inventory_and_QA_Matrix_Final.xlsx) · [ZIP](docs/week-01/Week01_Enterprise_RAG_Submission_Final.zip) |
 | **Week 02** | `21 Dec 2026` | Format-specific extraction (`.pdf`, `.docx`, `.md`, `.txt`, `.csv`), headings, page refs, metadata & spot-checks | `PASS` — `18` files, `49` parts, `24/24` Tier A tables, `69` headings, `12/12` spot-checks (`100.0%`), `93 passed` pytest | [Index](submissions/week-02/README.md) · [Report (.docx)](docs/week-02/Week02_RAG_Project_Report_Yash_Chaudhari_Final.docx) · [Summary (.md)](docs/week-02/Week_02_Task_Extraction_Headings_Metadata_and_Validation.md) · [ZIP](docs/week-02/Week02_Enterprise_RAG_Submission_Final.zip) |
+| **Week 03** | `28 Dec 2026` | Compare chunk sizes & overlap (`8` configs × `3` retrievers) using `34` labeled evidence passages & fragmentation metrics | `PASS` — `900/150` ★ hits `91.2%` R@5, `89.5%` R@3, `0.0%` splits, `65.3%` P@5, `96 passed` pytest | [Index](submissions/week-03/README.md) · [Report (.docx)](docs/week-03/Week03_RAG_Project_Report_Yash_Chaudhari_Final.docx) · [Summary (.md)](docs/week-03/Week_03_Task_Chunking_Comparison_and_Validation.md) · [ZIP](docs/week-03/Week03_Enterprise_RAG_Submission_Final.zip) |
 | **Major Report** | — | Complete 14-module Major Project Documentation | 45 pages, 9 architecture/UML/EDA diagrams | [Report (.docx)](docs/major-report/Enterprise_Intelligent_Knowledge_Assistant_Project_Report.docx) · [Report (.md)](docs/major-report/PROJECT_REPORT.md) |
 
 ---
@@ -700,13 +701,15 @@ data/
 ├── sample_docs/             6 starter sample files
 ├── permitted_corpus/        Week 01 controlled synthetic corpus (12 docs) + public ref catalog
 ├── manifest/                inventory CSVs, exclusion log, access boundary policies
-├── eval/                    45-question golden benchmark (golden_questions.json)
-└── extracted/               Week 02 JSONL/CSV/JSON validation outputs
+├── eval/                    45-question golden benchmark + Week 03 labeled evidence (34 passages)
+├── extracted/               Week 02 JSONL/CSV/JSON validation outputs
+└── chunking/                Week 03 chunking benchmark CSVs & JSON report
 
 docs/
 ├── README.md                Documentation index
 ├── week-01/                 Week 01 report (.docx), matrix (.xlsx), summary (.md), bundle (.zip)
 ├── week-02/                 Week 02 report (.docx), summary (.md), bundle (.zip)
+├── week-03/                 Week 03 report (.docx), summary (.md), bundle (.zip)
 ├── major-report/            45-page Major Project Report (.docx + .md)
 ├── diagrams/                Architecture, UML, ERD, DFD, EDA, RAGAS & Week 02 charts
 ├── screenshots/             Streamlit UI & Swagger UI captures

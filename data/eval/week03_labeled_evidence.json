@@ -1,0 +1,398 @@
+{
+  "dataset_version": "1.0",
+  "task": "Week 03 — Compare chunk sizes and overlap using labeled evidence passages",
+  "source_corpus": "data/extracted/week02_extracted_corpus.jsonl (tier_a_synthetic, 12 documents, 41 parts)",
+  "total_questions": 19,
+  "questions": [
+    {
+      "question_id": "Q01",
+      "category": "Direct Factual",
+      "question": "What are the three ApexCore office hubs and the Severity-1 response SLA for the Enterprise 24x7 support tier?",
+      "source_doc_ids": ["DOC-001"],
+      "evidence_passages": [
+        {
+          "evidence_id": "E01a",
+          "doc_id": "DOC-001",
+          "page": 1,
+          "content_type": "text",
+          "passage": "Founded in 2018, the organization operates three delivery hubs in\nIndia (Ahmedabad, Pune, and Bengaluru)"
+        },
+        {
+          "evidence_id": "E01b",
+          "doc_id": "DOC-001",
+          "page": 1,
+          "content_type": "table",
+          "passage": "| Enterprise 24x7 | 24x7x365 (incl. holidays) | 15 minutes | Yes (Named Lead) | Monthly + SLA Audit |"
+        }
+      ]
+    },
+    {
+      "question_id": "Q02",
+      "category": "Direct Factual",
+      "question": "What is the standard software defect warranty period after production go-live and what payment terms apply to invoices?",
+      "source_doc_ids": ["DOC-002"],
+      "evidence_passages": [
+        {
+          "evidence_id": "E02a",
+          "doc_id": "DOC-002",
+          "page": 1,
+          "content_type": "text",
+          "passage": "Invoices are issued on the 1st business day of each billing month under **Net 30** payment terms unless stated otherwise in a signed order form.\n- Software defects discovered within **90 days** of production go-live are remediated under warranty at no additional cost."
+        }
+      ]
+    },
+    {
+      "question_id": "Q03",
+      "category": "Direct Factual",
+      "question": "Within what timeframe must IT revoke SSO, VPN, Git, and cloud IAM access when an employee exits?",
+      "source_doc_ids": ["DOC-005"],
+      "evidence_passages": [
+        {
+          "evidence_id": "E03a",
+          "doc_id": "DOC-005",
+          "page": 1,
+          "content_type": "text",
+          "passage": "Upon employee separation, IT revokes SSO, VPN, Git, and cloud IAM sessions within 30 minutes of HR exit confirmation."
+        }
+      ]
+    },
+    {
+      "question_id": "Q04",
+      "category": "Direct Factual",
+      "question": "What is the maximum one-time home-office ergonomic stipend and who is ineligible for the cash stipend?",
+      "source_doc_ids": ["DOC-006"],
+      "evidence_passages": [
+        {
+          "evidence_id": "E04a",
+          "doc_id": "DOC-006",
+          "page": 1,
+          "content_type": "text",
+          "passage": "Contractors, interns, and temporary staff are not eligible for cash stipends but may request a loaner monitor from IT Infrastructure."
+        },
+        {
+          "evidence_id": "E04b",
+          "doc_id": "DOC-006",
+          "page": 1,
+          "content_type": "text",
+          "passage": "Maximum one-time stipend: INR 18,000 (inclusive of GST)."
+        }
+      ]
+    },
+    {
+      "question_id": "Q05",
+      "category": "Direct Factual",
+      "question": "What is the rollback SLA for production API deployments and what 5xx error rate triggers automatic rollback?",
+      "source_doc_ids": ["DOC-007"],
+      "evidence_passages": [
+        {
+          "evidence_id": "E05a",
+          "doc_id": "DOC-007",
+          "page": 1,
+          "content_type": "text",
+          "passage": "**Rollback SLA:** Service must be restored to the previous stable image tag within **15 minutes** of trigger declaration.\n- **Auto-Trigger Thresholds:**\n  - HTTP 5xx rate exceeds **2%** for 3 consecutive minutes."
+        }
+      ]
+    },
+    {
+      "question_id": "Q06",
+      "category": "Direct Factual",
+      "question": "If an employee resigns 4 months after claiming the ergonomic stipend, what pro-rated recovery percentage applies?",
+      "source_doc_ids": ["DOC-006"],
+      "evidence_passages": [
+        {
+          "evidence_id": "E06a",
+          "doc_id": "DOC-006",
+          "page": 1,
+          "content_type": "text",
+          "passage": "If an employee resigns within 12 months of receiving the stipend, a pro-rated recovery (50% if leaving within 6 months, 25% between 6 and 12 months) applies unless the equipment is returned in working condition to the assigned hub."
+        }
+      ]
+    },
+    {
+      "question_id": "Q07",
+      "category": "Table Extraction",
+      "question": "List the active annual entitlement and carry-forward limit for Sick Leave and Earned Paid Leave in FY 2026-27.",
+      "source_doc_ids": ["DOC-003"],
+      "evidence_passages": [
+        {
+          "evidence_id": "E07a",
+          "doc_id": "DOC-003",
+          "page": 1,
+          "content_type": "table",
+          "passage": "| Annual Paid Leave (Earned) | 24 working days | Up to 10 days | 5 business days (for >2\ndays) | Line Manager |"
+        },
+        {
+          "evidence_id": "E07b",
+          "doc_id": "DOC-003",
+          "page": 1,
+          "content_type": "table",
+          "passage": "| Sick / Medical Leave | 10 working days | Up to 5 days | Same day before 10:00\nIST | Manager (cert. >3\ndays) |"
+        }
+      ]
+    },
+    {
+      "question_id": "Q08",
+      "category": "Table Extraction",
+      "question": "For a purchase order worth INR 3,50,000 excluding GST, how many written quotes are required and who are the approvers?",
+      "source_doc_ids": ["DOC-010"],
+      "evidence_passages": [
+        {
+          "evidence_id": "E08a",
+          "doc_id": "DOC-010",
+          "page": 1,
+          "content_type": "table",
+          "passage": "| INR 1,00,001 - INR 5,00,000 | 3 written quotes | Department Head | Finance Controller | 4 business\ndays |"
+        }
+      ]
+    },
+    {
+      "question_id": "Q09",
+      "category": "Table Extraction",
+      "question": "In the 5-point appraisal rubric, what is the indicative distribution band and promotion eligibility for Rating 3?",
+      "source_doc_ids": ["DOC-009"],
+      "evidence_passages": [
+        {
+          "evidence_id": "E09a",
+          "doc_id": "DOC-009",
+          "page": 1,
+          "content_type": "table",
+          "passage": "| 3 | Meets Expectations | Reliably achieves role expectations and SLA targets | 55% - 60% | Eligible after 24 mo in grade |"
+        }
+      ]
+    },
+    {
+      "question_id": "Q10",
+      "category": "Table Extraction",
+      "question": "Compare the initial triage and containment target times between SEV-1 and SEV-2 security incidents.",
+      "source_doc_ids": ["DOC-011"],
+      "evidence_passages": [
+        {
+          "evidence_id": "E10a",
+          "doc_id": "DOC-011",
+          "page": 1,
+          "content_type": "table",
+          "passage": "| SEV-1 (Critical) | Active data breach, ransomware, or\nRBAC unauthorized chunk leakage | 15 minutes | 1 hour | CISO + CEO + Legal |"
+        },
+        {
+          "evidence_id": "E10b",
+          "doc_id": "DOC-011",
+          "page": 1,
+          "content_type": "table",
+          "passage": "| SEV-2 (High) | Confirmed malware on endpoint,\ncompromised employee token | 30 minutes | 4 hours | SOC Lead + CISO |"
+        }
+      ]
+    },
+    {
+      "question_id": "Q11",
+      "category": "Table Extraction",
+      "question": "Which gate IDs in the model release checklist measure RAGAS Faithfulness and Unsupported-Claims Rate, and are they mandatory?",
+      "source_doc_ids": ["DOC-008"],
+      "evidence_passages": [
+        {
+          "evidence_id": "E11a",
+          "doc_id": "DOC-008",
+          "page": 1,
+          "content_type": "table",
+          "passage": "| GATE-11 | Generation Eval | RAGAS Faithfulness score across answerable queries | >= 0.85 | ML Engineer | YES |"
+        },
+        {
+          "evidence_id": "E11b",
+          "doc_id": "DOC-008",
+          "page": 1,
+          "content_type": "table",
+          "passage": "| GATE-13 | Hallucination Gate | Unsupported-claims rate on golden evaluation set | <= 5% | QA Lead | YES |"
+        }
+      ]
+    },
+    {
+      "question_id": "Q12",
+      "category": "Multi-Doc Synthesis",
+      "question": "Summarize what a newly joined permanent employee in probation gets for IT setup, remote monitor/stipend, and anchor office days.",
+      "source_doc_ids": ["DOC-003", "DOC-005", "DOC-006"],
+      "evidence_passages": [
+        {
+          "evidence_id": "E12a",
+          "doc_id": "DOC-005",
+          "page": 1,
+          "content_type": "text",
+          "passage": "IT allocates a disk-encrypted laptop (BitLocker on Windows, FileVault on macOS) with endpoint EDR pre-installed.\n\nCorporate SSO email, GitHub Enterprise (if engineering), and hardware-backed or authenticator-app MFA are mandatory on Day 1."
+        },
+        {
+          "evidence_id": "E12b",
+          "doc_id": "DOC-003",
+          "page": 1,
+          "content_type": "text",
+          "passage": "3 days per week (Tuesday, Wednesday, and Thursday are designated anchor days) and may work remotely up to 2\ndays per week (Monday and Friday) with manager alignment."
+        },
+        {
+          "evidence_id": "E12c",
+          "doc_id": "DOC-006",
+          "page": 1,
+          "content_type": "text",
+          "passage": "All permanent full-time employees who have completed their 90-day probation period and work remotely at least 2 days per week are eligible for a one-time home-office ergonomic stipend."
+        }
+      ]
+    },
+    {
+      "question_id": "Q13",
+      "category": "Multi-Doc Synthesis",
+      "question": "Before deploying a new RAG release to production, which release window applies and what are the latency and RAGAS gates?",
+      "source_doc_ids": ["DOC-007", "DOC-008"],
+      "evidence_passages": [
+        {
+          "evidence_id": "E13a",
+          "doc_id": "DOC-007",
+          "page": 1,
+          "content_type": "text",
+          "passage": "Standard production release windows: **Tuesday and Thursday, 20:00 to 22:00 IST**."
+        },
+        {
+          "evidence_id": "E13b",
+          "doc_id": "DOC-008",
+          "page": 1,
+          "content_type": "table",
+          "passage": "| GATE-09 | Retrieval Eval | RAGAS Context Precision on golden benchmark | >= 0.80 | ML Engineer | YES |\n| GATE-10 | Retrieval Eval | RAGAS Context Recall on golden benchmark | >= 0.80 | ML Engineer | YES |\n| GATE-11 | Generation Eval | RAGAS Faithfulness score across answerable queries | >= 0.85 | ML Engineer | YES |\n| GATE-12 | Generation Eval | RAGAS Answer Relevancy score across answerable queries | >= 0.82 | ML Engineer | YES |"
+        }
+      ]
+    },
+    {
+      "question_id": "Q14",
+      "category": "Multi-Doc Synthesis",
+      "question": "If a team buys an INR 18,000 SaaS tool that ingests internal PDFs, what Finance quote rule and InfoSec requirement apply?",
+      "source_doc_ids": ["DOC-010", "DOC-012"],
+      "evidence_passages": [
+        {
+          "evidence_id": "E14a",
+          "doc_id": "DOC-010",
+          "page": 1,
+          "content_type": "table",
+          "passage": "| Up to INR 25,000 | 1 quote (Catalog / Direct) | Team Lead / Manager | None (Post-audit) | 1 business day |"
+        },
+        {
+          "evidence_id": "E14b",
+          "doc_id": "DOC-010",
+          "page": 1,
+          "content_type": "text",
+          "passage": "Any SaaS subscription, cloud infrastructure tool, or security software that processes internal or customer data requires\nmandatory Information Security clearance (refer to SEC_Data_Classification_RBAC_Standard_v1.3.docx, DOC-012)\nregardless of rupee value—even if the annual spend is below INR 25,000."
+        },
+        {
+          "evidence_id": "E14c",
+          "doc_id": "DOC-012",
+          "page": 1,
+          "content_type": "text",
+          "passage": "Security boundaries must be enforced BEFORE vector similarity ranking and LLM prompting (via _build_pgvector_where() SQL filtering in PostgreSQL/pgvector)"
+        }
+      ]
+    },
+    {
+      "question_id": "Q15",
+      "category": "Multi-Doc Synthesis",
+      "question": "What happens across Deployment and Security playbooks if an RBAC negative retrieval test leaks a restricted chunk in production?",
+      "source_doc_ids": ["DOC-007", "DOC-011"],
+      "evidence_passages": [
+        {
+          "evidence_id": "E15a",
+          "doc_id": "DOC-007",
+          "page": 1,
+          "content_type": "text",
+          "passage": "Any RBAC boundary test fails (unauthorized chunk leakage = immediate **SEV-1** halt and rollback)."
+        },
+        {
+          "evidence_id": "E15b",
+          "doc_id": "DOC-011",
+          "page": 2,
+          "content_type": "text",
+          "passage": "within the 6-hour reporting window upon noticing or being\nbrought to notice of an eligible incident."
+        }
+      ]
+    },
+    {
+      "question_id": "Q16",
+      "category": "Version Conflict",
+      "question": "How many annual paid leave days do employees currently receive, and how does this differ from the older handbook?",
+      "source_doc_ids": ["DOC-003", "DOC-004"],
+      "evidence_passages": [
+        {
+          "evidence_id": "E16a",
+          "doc_id": "DOC-003",
+          "page": 3,
+          "content_type": "table",
+          "passage": "| 2.0 | 2026-04-01 | Ananya Desai | Increased Annual Paid Leave from 18 to 24 days; updated Hybrid anchor\ndays to 3 in-office days/week; raised Tier-1 meal allowance to INR 1,500/day. |"
+        },
+        {
+          "evidence_id": "E16b",
+          "doc_id": "DOC-004",
+          "page": 1,
+          "content_type": "table",
+          "passage": "| Annual Paid Leave (Earned) | 18 working days | Up to 6 days | 7 business days |"
+        }
+      ]
+    },
+    {
+      "question_id": "Q17",
+      "category": "Version Conflict",
+      "question": "Compare the hybrid in-office days requirement between Employee Handbook v1.0 and v2.0.",
+      "source_doc_ids": ["DOC-003", "DOC-004"],
+      "evidence_passages": [
+        {
+          "evidence_id": "E17a",
+          "doc_id": "DOC-004",
+          "page": 1,
+          "content_type": "text",
+          "passage": "Under the 2024 hybrid guideline, employees\nwork from the office **2 days per week** (Wednesday and Thursday) and may work remotely up to **3 days per week**."
+        },
+        {
+          "evidence_id": "E17b",
+          "doc_id": "DOC-003",
+          "page": 1,
+          "content_type": "text",
+          "passage": "eligible full-time employees must work from their assigned hub\n3 days per week (Tuesday, Wednesday, and Thursday are designated anchor days) and may work remotely up to 2\ndays per week (Monday and Friday) with manager alignment."
+        }
+      ]
+    },
+    {
+      "question_id": "Q18",
+      "category": "Version Conflict",
+      "question": "What is the active daily meal allowance per diem in Tier-1 cities such as Bengaluru, and what was the superseded limit?",
+      "source_doc_ids": ["DOC-003", "DOC-004"],
+      "evidence_passages": [
+        {
+          "evidence_id": "E18a",
+          "doc_id": "DOC-003",
+          "page": 2,
+          "content_type": "table",
+          "passage": "| Daily Meal Allowance (Per Diem) | INR 1,500 / day | INR 1,100 / day | Itemized invoice required |"
+        },
+        {
+          "evidence_id": "E18b",
+          "doc_id": "DOC-004",
+          "page": 2,
+          "content_type": "table",
+          "passage": "| Daily Meal Allowance (Per Diem) | INR 1,000 / day | INR 800 / day |"
+        }
+      ]
+    },
+    {
+      "question_id": "Q19",
+      "category": "Version Conflict",
+      "question": "Has the Casual Leave allowance changed between Employee Handbook v1.0 and v2.0?",
+      "source_doc_ids": ["DOC-003", "DOC-004"],
+      "evidence_passages": [
+        {
+          "evidence_id": "E19a",
+          "doc_id": "DOC-003",
+          "page": 1,
+          "content_type": "table",
+          "passage": "| Casual Leave | 6 working days | None (lapses Mar 31) | 1 business day | Line Manager |"
+        },
+        {
+          "evidence_id": "E19b",
+          "doc_id": "DOC-004",
+          "page": 1,
+          "content_type": "table",
+          "passage": "| Casual Leave | 6 working days | None | 1 business day |"
+        }
+      ]
+    }
+  ]
+}
