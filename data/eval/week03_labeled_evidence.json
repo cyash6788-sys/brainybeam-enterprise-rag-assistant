@@ -1,5 +1,5 @@
 {
-  "dataset_version": "1.0",
+  "dataset_version": "2.0",
   "task": "Week 03 — Compare chunk sizes and overlap using labeled evidence passages",
   "source_corpus": "data/extracted/week02_extracted_corpus.jsonl (tier_a_synthetic, 12 documents, 41 parts)",
   "total_questions": 19,
@@ -230,6 +230,20 @@
           "page": 1,
           "content_type": "text",
           "passage": "All permanent full-time employees who have completed their 90-day probation period and work remotely at least 2 days per week are eligible for a one-time home-office ergonomic stipend."
+        },
+        {
+          "evidence_id": "E12d",
+          "doc_id": "DOC-005",
+          "page": 1,
+          "content_type": "text",
+          "passage": "HR raises an onboarding ticket at least 5 business days before the joining date."
+        },
+        {
+          "evidence_id": "E12e",
+          "doc_id": "DOC-003",
+          "page": 2,
+          "content_type": "text",
+          "passage": "Employees in probation should\nrequest loaner monitors through IT Infrastructure instead of purchasing personal equipment."
         }
       ]
     },
@@ -252,6 +266,20 @@
           "page": 1,
           "content_type": "table",
           "passage": "| GATE-09 | Retrieval Eval | RAGAS Context Precision on golden benchmark | >= 0.80 | ML Engineer | YES |\n| GATE-10 | Retrieval Eval | RAGAS Context Recall on golden benchmark | >= 0.80 | ML Engineer | YES |\n| GATE-11 | Generation Eval | RAGAS Faithfulness score across answerable queries | >= 0.85 | ML Engineer | YES |\n| GATE-12 | Generation Eval | RAGAS Answer Relevancy score across answerable queries | >= 0.82 | ML Engineer | YES |"
+        },
+        {
+          "evidence_id": "E13c",
+          "doc_id": "DOC-007",
+          "page": 1,
+          "content_type": "text",
+          "passage": "monitor p95 latency (<1.8 s for retrieval API)"
+        },
+        {
+          "evidence_id": "E13d",
+          "doc_id": "DOC-008",
+          "page": 1,
+          "content_type": "table",
+          "passage": "| GATE-16 | Performance | Retrieval + rerank p95 latency under 20 concurrent users | <= 1.8 s | Platform Eng | NO |"
         }
       ]
     },
@@ -302,7 +330,21 @@
           "doc_id": "DOC-011",
           "page": 2,
           "content_type": "text",
-          "passage": "within the 6-hour reporting window upon noticing or being\nbrought to notice of an eligible incident."
+          "passage": "For reportable cyber incidents covered under Indian CERT-In directions, the Security Incident Commander prepares an\ninitial notification briefing for Legal & Executive sign-off within the 6-hour reporting window upon noticing or being\nbrought to notice of an eligible incident."
+        },
+        {
+          "evidence_id": "E15c",
+          "doc_id": "DOC-011",
+          "page": 1,
+          "content_type": "table",
+          "passage": "| SEV-1 (Critical) | Active data breach, ransomware, or\nRBAC unauthorized chunk leakage | 15 minutes | 1 hour | CISO + CEO + Legal |"
+        },
+        {
+          "evidence_id": "E15d",
+          "doc_id": "DOC-007",
+          "page": 1,
+          "content_type": "text",
+          "passage": "**Rollback SLA:** Service must be restored to the previous stable image tag within **15 minutes** of trigger declaration."
         }
       ]
     },

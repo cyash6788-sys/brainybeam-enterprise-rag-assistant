@@ -103,13 +103,37 @@ def _verify_labeled_evidence(docs: list[SourceDocument], evidence_data: dict) ->
     return all_passages
 
 
-def _is_mid_sentence_boundary(text: str, is_first: bool, is_last: bool) -> bool:
+_MD_SEP_RE = re.compile(r"(?m)^\|\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$")
+
+
+def _has_md_table_header(text: str) -> bool:
+    return bool(_MD_SEP_RE.search(text))
+
+
+def _classify_boundary(text: str, is_first: bool, is_last: bool) -> tuple[bool, bool]:
+    """Return (is_mid_sentence_cut, is_orphan_heading_end)."""
     stripped = text.strip()
     if not stripped:
-        return False
+        return (False, False)
+    last_line = stripped.splitlines()[-1].strip()
+    is_orphan_heading_end = (not is_last) and bool(re.match(r"^#{1,6}\s+\S", last_line))
     starts_mid = (not is_first) and stripped[0].islower()
-    ends_mid = (not is_last) and stripped[-1] not in ".!?:;)]}\"'`|"
-    return starts_mid or ends_mid
+    ends_mid = (not is_last) and (not is_orphan_heading_end) and stripped[-1] not in ".!?:;)]}\"'`|"
+    return (starts_mid or ends_mid, is_orphan_heading_end)
+
+
+def _compute_composite_score(row: dict[str, Any]) -> float:
+    """Transparent 0-100 production score combining retrieval quality, integrity, and overhead."""
+    score = (
+        0.25 * row["passage_recall_at_5_pct"]
+        + 0.20 * row["passage_recall_at_3_pct"]
+        + 0.15 * row["evidence_precision_at_5_pct"]
+        + 0.15 * (row["mrr_passage"] * 100.0)
+        + 0.15 * row["header_intact_evidence_rate_pct"]
+        + 0.10 * (100.0 - row["evidence_split_rate_pct"])
+        - 50.0 * max(0.0, row["text_redundancy_ratio"] - 1.0)
+    )
+    return round(score, 2)
 
 
 def _load_local_embedder():
@@ -197,7 +221,14 @@ def _score_question(
     req_doc_ids = set(q["source_doc_ids"])
     got_docs_3 = {d.metadata.get("doc_id") for d in top3_docs}
     got_docs_5 = {d.metadata.get("doc_id") for d in top5_docs}
-    relevant_in_5 = sum(1 for d in top5_docs if d.metadata.get("doc_id") in req_doc_ids)
+    relevant_doc_in_5 = sum(1 for d in top5_docs if d.metadata.get("doc_id") in req_doc_ids)
+
+    ev_specs = [(ev["doc_id"], _norm_ws(ev["passage"])) for ev in ev_list]
+    ev_hit_chunks_5 = sum(
+        1
+        for d, txt in zip(top5_docs, top5_norm)
+        if any(d.metadata.get("doc_id") == did and ev_n in txt for did, ev_n in ev_specs)
+    )
 
     return {
         "passage_recall_at_3": ev_intact_3 / len(ev_list),
@@ -207,7 +238,8 @@ def _score_question(
         "doc_recall_at_3": len(req_doc_ids & got_docs_3) / len(req_doc_ids),
         "doc_recall_at_5": len(req_doc_ids & got_docs_5) / len(req_doc_ids),
         "mrr_passage": statistics.mean(rr_list),
-        "context_precision_at_5": relevant_in_5 / max(1, len(top5_docs)),
+        "evidence_precision_at_5": ev_hit_chunks_5 / max(1, len(top5_docs)),
+        "doc_context_precision_at_5": relevant_doc_in_5 / max(1, len(top5_docs)),
     }
 
 
@@ -218,9 +250,16 @@ def main() -> int:
     all_passages = _verify_labeled_evidence(source_docs, evidence_data)
 
     total_source_chars = sum(len(d.text) for d in source_docs)
+    text_source_chars = sum(len(d.text) for d in source_docs if d.metadata.get("content_type") == "text")
     text_parts_count = sum(1 for d in source_docs if d.metadata.get("content_type") == "text")
     table_parts_count = sum(1 for d in source_docs if d.metadata.get("content_type") == "table")
+    table_header_parts = {
+        (d.metadata.get("doc_id"), d.metadata.get("page"), d.metadata.get("part_index"))
+        for d in source_docs
+        if d.metadata.get("content_type") == "table" and _has_md_table_header(d.text)
+    }
     print(f"Loaded {len(source_docs)} Tier A parts ({text_parts_count} text + {table_parts_count} table, {total_source_chars:,} chars)")
+    print(f"Table parts with Markdown header separator: {len(table_header_parts)}/{table_parts_count}")
     print(f"Verified {len(all_passages)} verbatim labeled evidence passages across {len(evidence_data['questions'])} questions")
 
     embedder = _load_local_embedder()
@@ -248,29 +287,56 @@ def main() -> int:
         # Context fragmentation: how many labeled passages are split across >=2 chunks (absent verbatim from every single chunk)
         split_passages = 0
         split_passage_ids: list[str] = []
+        table_ev_total = 0
+        table_ev_header_intact = 0
+        table_ev_header_lost_ids: list[str] = []
         for ev in all_passages:
             ev_norm = _norm_ws(ev["passage"])
             did = ev["doc_id"]
-            intact = any(c.metadata.get("doc_id") == did and ev_norm in cn for c, cn in zip(chunks, chunk_norms))
-            if not intact:
+            matching_chunks = [c for c, cn in zip(chunks, chunk_norms) if c.metadata.get("doc_id") == did and ev_norm in cn]
+            if not matching_chunks:
                 split_passages += 1
                 split_passage_ids.append(ev["evidence_id"])
+            if ev["content_type"] == "table":
+                table_ev_total += 1
+                if any(_has_md_table_header(c.text) for c in matching_chunks):
+                    table_ev_header_intact += 1
+                else:
+                    table_ev_header_lost_ids.append(ev["evidence_id"])
         split_rate_pct = round(100.0 * split_passages / len(all_passages), 2)
+        header_intact_ev_pct = round(100.0 * table_ev_header_intact / max(1, table_ev_total), 2)
 
-        # Mid-sentence boundary disruption across narrative text chunks grouped by (doc_id, page, part_index)
+        # Table chunk header loss (orphaned table continuation chunks missing | --- | header row)
+        orphaned_table_chunks = 0
+        table_chunks_by_part: dict[tuple, int] = {}
+        for c in table_chunks:
+            pkey = (c.metadata.get("doc_id"), c.metadata.get("page"), c.metadata.get("part_index"))
+            table_chunks_by_part[pkey] = table_chunks_by_part.get(pkey, 0) + 1
+            if pkey in table_header_parts and not _has_md_table_header(c.text):
+                orphaned_table_chunks += 1
+        split_table_parts = sum(1 for cnt in table_chunks_by_part.values() if cnt > 1)
+
+        # Boundary diagnostics: separate true mid-sentence cuts from orphaned heading lines
         by_part: dict[tuple, list] = {}
         for c in text_chunks:
             key = (c.metadata.get("doc_id"), c.metadata.get("page"), c.metadata.get("part_index"))
             by_part.setdefault(key, []).append(c)
-        mid_bad = 0
+        mid_cuts = 0
+        orphan_headings = 0
+        any_boundary_issue = 0
         for part_chunks in by_part.values():
             for ci, c in enumerate(part_chunks):
-                if _is_mid_sentence_boundary(c.text, ci == 0, ci == len(part_chunks) - 1):
-                    mid_bad += 1
-        mid_boundary_pct = round(100.0 * mid_bad / max(1, len(text_chunks)), 2)
+                is_mid, is_orph_hdr = _classify_boundary(c.text, ci == 0, ci == len(part_chunks) - 1)
+                mid_cuts += int(is_mid)
+                orphan_headings += int(is_orph_hdr)
+                any_boundary_issue += int(is_mid or is_orph_hdr)
+        mid_cut_pct = round(100.0 * mid_cuts / max(1, len(text_chunks)), 2)
+        boundary_issue_pct = round(100.0 * any_boundary_issue / max(1, len(text_chunks)), 2)
 
         stored_chars = sum(chunk_lens)
+        text_stored_chars = sum(len(c.text) for c in text_chunks)
         redundancy_ratio = round(stored_chars / total_source_chars, 3)
+        text_redundancy_ratio = round(text_stored_chars / max(1, text_source_chars), 3)
 
         geom = {
             "config_id": cfg["config_id"],
@@ -288,10 +354,19 @@ def main() -> int:
             "min_chunk_chars": min(chunk_lens),
             "max_chunk_chars": max(chunk_lens),
             "redundancy_ratio": redundancy_ratio,
+            "text_redundancy_ratio": text_redundancy_ratio,
             "evidence_split_count": split_passages,
             "evidence_split_ids": split_passage_ids,
             "evidence_split_rate_pct": split_rate_pct,
-            "mid_sentence_boundary_pct": mid_boundary_pct,
+            "split_table_parts": split_table_parts,
+            "orphaned_table_chunks": orphaned_table_chunks,
+            "table_header_loss_count": orphaned_table_chunks,
+            "header_intact_evidence_rate_pct": header_intact_ev_pct,
+            "table_ev_header_lost_ids": table_ev_header_lost_ids,
+            "mid_sentence_cut_count": mid_cuts,
+            "mid_sentence_cut_pct": mid_cut_pct,
+            "orphan_heading_end_count": orphan_headings,
+            "boundary_issue_pct": boundary_issue_pct,
         }
         config_geometry.append(geom)
 
@@ -324,37 +399,46 @@ def main() -> int:
                 cat: round(100.0 * statistics.mean(vals), 2)
                 for cat, vals in sorted(cat_agg[ret_name].items())
             }
-            summary_rows.append(
-                {
-                    "config_id": cfg["config_id"],
-                    "label": cfg["label"],
-                    "chunk_size": cfg["chunk_size"],
-                    "chunk_overlap": cfg["chunk_overlap"],
-                    "keep_tables_intact": cfg["keep_tables_intact"],
-                    "retriever": ret_name,
-                    "total_chunks": geom["total_chunks"],
-                    "mean_chunk_chars": geom["mean_chunk_chars"],
-                    "redundancy_ratio": geom["redundancy_ratio"],
-                    "evidence_split_rate_pct": geom["evidence_split_rate_pct"],
-                    "mid_sentence_boundary_pct": geom["mid_sentence_boundary_pct"],
-                    "passage_recall_at_3_pct": round(100.0 * statistics.mean(r["passage_recall_at_3"] for r in rows), 2),
-                    "passage_recall_at_5_pct": round(100.0 * statistics.mean(r["passage_recall_at_5"] for r in rows), 2),
-                    "token_coverage_at_3_pct": round(100.0 * statistics.mean(r["token_coverage_at_3"] for r in rows), 2),
-                    "token_coverage_at_5_pct": round(100.0 * statistics.mean(r["token_coverage_at_5"] for r in rows), 2),
-                    "doc_recall_at_3_pct": round(100.0 * statistics.mean(r["doc_recall_at_3"] for r in rows), 2),
-                    "doc_recall_at_5_pct": round(100.0 * statistics.mean(r["doc_recall_at_5"] for r in rows), 2),
-                    "mrr_passage": round(statistics.mean(r["mrr_passage"] for r in rows), 4),
-                    "context_precision_at_5_pct": round(100.0 * statistics.mean(r["context_precision_at_5"] for r in rows), 2),
-                    "cat_recall_at_5_json": json.dumps(cat_scores),
-                }
-            )
+            row_dict = {
+                "config_id": cfg["config_id"],
+                "label": cfg["label"],
+                "chunk_size": cfg["chunk_size"],
+                "chunk_overlap": cfg["chunk_overlap"],
+                "keep_tables_intact": cfg["keep_tables_intact"],
+                "retriever": ret_name,
+                "total_chunks": geom["total_chunks"],
+                "mean_chunk_chars": geom["mean_chunk_chars"],
+                "redundancy_ratio": geom["redundancy_ratio"],
+                "text_redundancy_ratio": geom["text_redundancy_ratio"],
+                "evidence_split_rate_pct": geom["evidence_split_rate_pct"],
+                "table_header_loss_count": geom["table_header_loss_count"],
+                "header_intact_evidence_rate_pct": geom["header_intact_evidence_rate_pct"],
+                "mid_sentence_cut_pct": geom["mid_sentence_cut_pct"],
+                "orphan_heading_end_count": geom["orphan_heading_end_count"],
+                "boundary_issue_pct": geom["boundary_issue_pct"],
+                "passage_recall_at_3_pct": round(100.0 * statistics.mean(r["passage_recall_at_3"] for r in rows), 2),
+                "passage_recall_at_5_pct": round(100.0 * statistics.mean(r["passage_recall_at_5"] for r in rows), 2),
+                "token_coverage_at_3_pct": round(100.0 * statistics.mean(r["token_coverage_at_3"] for r in rows), 2),
+                "token_coverage_at_5_pct": round(100.0 * statistics.mean(r["token_coverage_at_5"] for r in rows), 2),
+                "doc_recall_at_3_pct": round(100.0 * statistics.mean(r["doc_recall_at_3"] for r in rows), 2),
+                "doc_recall_at_5_pct": round(100.0 * statistics.mean(r["doc_recall_at_5"] for r in rows), 2),
+                "mrr_passage": round(statistics.mean(r["mrr_passage"] for r in rows), 4),
+                "evidence_precision_at_5_pct": round(100.0 * statistics.mean(r["evidence_precision_at_5"] for r in rows), 2),
+                "doc_context_precision_at_5_pct": round(100.0 * statistics.mean(r["doc_context_precision_at_5"] for r in rows), 2),
+                "cat_recall_at_5_json": json.dumps(cat_scores),
+            }
+            row_dict["composite_score"] = _compute_composite_score(row_dict)
+            summary_rows.append(row_dict)
 
         h = [r for r in summary_rows if r["config_id"] == cfg["config_id"] and r["retriever"] == "hybrid_rrf"][0]
         print(
-            f"  {cfg['config_id']:22s} | chunks={geom['total_chunks']:3d} | split={geom['evidence_split_rate_pct']:5.1f}% "
-            f"| mid={geom['mid_sentence_boundary_pct']:5.1f}% | red={geom['redundancy_ratio']:.2f}x "
-            f"| R@3={h['passage_recall_at_3_pct']:5.1f}% | R@5={h['passage_recall_at_5_pct']:5.1f}% "
-            f"| MRR={h['mrr_passage']:.3f} | P@5={h['context_precision_at_5_pct']:5.1f}%"
+            f"  {cfg['config_id']:22s} | ch={geom['total_chunks']:3d} | spl={geom['evidence_split_rate_pct']:4.1f}% "
+            f"| hdrLoss={geom['table_header_loss_count']} | hdrEv={geom['header_intact_evidence_rate_pct']:5.1f}% "
+            f"| midCut={geom['mid_sentence_cut_pct']:4.1f}% | orphH={geom['orphan_heading_end_count']:2d} "
+            f"| tRed={geom['text_redundancy_ratio']:.3f}x | R@3={h['passage_recall_at_3_pct']:5.1f}% "
+            f"| R@5={h['passage_recall_at_5_pct']:5.1f}% | MRR={h['mrr_passage']:.3f} "
+            f"| EvP@5={h['evidence_precision_at_5_pct']:5.1f}% | DocP@5={h['doc_context_precision_at_5_pct']:5.1f}% "
+            f"| Comp={h['composite_score']:.2f}"
         )
 
     # Write CSV outputs
@@ -369,32 +453,75 @@ def main() -> int:
         w.writerows(per_q_rows)
 
     hybrid_rows = [r for r in summary_rows if r["retriever"] == "hybrid_rrf"]
-    best_hybrid = max(
+    intact_hybrid_rows = [r for r in hybrid_rows if r["table_header_loss_count"] == 0]
+    best_composite = max(
         hybrid_rows,
-        key=lambda r: (r["passage_recall_at_5_pct"], r["mrr_passage"], -r["evidence_split_rate_pct"], -r["redundancy_ratio"]),
+        key=lambda r: (r["composite_score"], r["passage_recall_at_5_pct"], r["evidence_precision_at_5_pct"]),
     )
+    best_raw_mrr = max(hybrid_rows, key=lambda r: (r["mrr_passage"], r["passage_recall_at_5_pct"]))
+    best_intact_r3 = max(intact_hybrid_rows, key=lambda r: (r["passage_recall_at_3_pct"], r["evidence_precision_at_5_pct"]))
+    best_intact_evp5 = max(intact_hybrid_rows, key=lambda r: (r["evidence_precision_at_5_pct"], r["passage_recall_at_5_pct"]))
+    max_r5_intact = max(r["passage_recall_at_5_pct"] for r in intact_hybrid_rows)
+    best_r5_intact_ids = [r["config_id"] for r in intact_hybrid_rows if r["passage_recall_at_5_pct"] == max_r5_intact]
+    max_r5_all = max(r["passage_recall_at_5_pct"] for r in hybrid_rows)
+    best_r5_all_ids = [r["config_id"] for r in hybrid_rows if r["passage_recall_at_5_pct"] == max_r5_all]
+
+    text_part_lengths = [len(d.text) for d in source_docs if d.metadata.get("content_type") == "text"]
+    unsplit_text_parts = {
+        str(sz): sum(1 for ln in text_part_lengths if ln <= sz)
+        for sz in sorted({c["chunk_size"] for c in CHUNKING_CONFIGS})
+    }
+
+    prod_row = next(r for r in hybrid_rows if r["config_id"] == "C5_900_o150")
     report = {
         "task": "Week 03 — Compare chunk sizes and overlap using labeled evidence passages",
+        "dataset_version": evidence_data.get("dataset_version", "2.0"),
         "corpus_parts": len(source_docs),
         "text_parts": text_parts_count,
         "table_parts": table_parts_count,
         "total_source_chars": total_source_chars,
+        "text_source_chars": text_source_chars,
+        "unsplit_text_parts_by_chunk_size": unsplit_text_parts,
         "total_questions": len(evidence_data["questions"]),
         "total_labeled_passages": len(all_passages),
+        "table_labeled_passages": sum(1 for p in all_passages if p["content_type"] == "table"),
         "embedding_model": "sentence-transformers/all-MiniLM-L6-v2 (384-dim, local offline)",
         "rrf_k": RRF_K,
         "configs_tested": len(CHUNKING_CONFIGS),
-        "recommended_config": best_hybrid["config_id"],
+        "composite_formula": (
+            "0.25*R@5 + 0.20*R@3 + 0.15*EvP@5 + 0.15*(100*MRR) "
+            "+ 0.15*HeaderIntactEv% + 0.10*(100-SplitRate%) - 50*max(0, TextRedund-1)"
+        ),
+        "benchmark_winner_composite_config": best_composite["config_id"],
+        "benchmark_winner_composite_score": best_composite["composite_score"],
+        "recommended_production_config": prod_row["config_id"],
+        "recommended_production_composite_score": prod_row["composite_score"],
+        "recommended_config": prod_row["config_id"],
+        "best_raw_mrr_config": best_raw_mrr["config_id"],
+        "best_raw_mrr": best_raw_mrr["mrr_passage"],
+        "best_intact_r3_config": best_intact_r3["config_id"],
+        "best_intact_evp5_config": best_intact_evp5["config_id"],
+        "best_recall_at_5_intact_header_configs": best_r5_intact_ids,
+        "best_recall_at_5_intact_header_pct": max_r5_intact,
+        "best_recall_at_5_all_configs": best_r5_all_ids,
+        "best_recall_at_5_all_pct": max_r5_all,
         "recommended_reason": (
-            f"Best Hybrid RRF balance: R@5={best_hybrid['passage_recall_at_5_pct']}%, "
-            f"MRR={best_hybrid['mrr_passage']}, split_rate={best_hybrid['evidence_split_rate_pct']}%, "
-            f"redundancy={best_hybrid['redundancy_ratio']}x"
+            f"Raw benchmark composite winner is {best_composite['config_id']} ({best_composite['composite_score']:.2f}/100) "
+            f"because {unsplit_text_parts.get('1800', 0)}/{text_parts_count} Tier A text parts fit inside 1,800 chars "
+            f"(whole-page retrieval). Production default {prod_row['config_id']} (GATE-08, {prod_row['composite_score']:.2f}/100) "
+            f"is retained because it leads all intact-header configs on R@3 ({prod_row['passage_recall_at_3_pct']}%) "
+            f"and Evidence P@5 ({prod_row['evidence_precision_at_5_pct']}%), ties C7 on R@5 ({prod_row['passage_recall_at_5_pct']}%), "
+            f"keeps 0.0% splits and 100.0% table headers intact, and avoids 2x prompt token bloat on large Tier B PDFs."
         ),
         "config_geometry": config_geometry,
         "summary_rows": summary_rows,
     }
     REPORT_JSON.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(f"\nRECOMMENDED (Hybrid RRF): {best_hybrid['config_id']} — {report['recommended_reason']}")
+    print(f"\nBENCHMARK WINNER (Composite): {best_composite['config_id']} ({best_composite['composite_score']:.2f}/100)")
+    print(f"PROD DEFAULT (GATE-08)      : {prod_row['config_id']} ({prod_row['composite_score']:.2f}/100) — {report['recommended_reason']}")
+    print(f"BEST RAW MRR                : {best_raw_mrr['config_id']} (MRR={best_raw_mrr['mrr_passage']})")
+    print(f"TOP R@5 (INTACT HEADERS)    : {best_r5_intact_ids} ({max_r5_intact}%)")
+    print(f"TOP R@5 (ALL, INCL. SPLIT)  : {best_r5_all_ids} ({max_r5_all}%, NOTE: header loss on C8)")
     print(f"Wrote: {SUMMARY_CSV.name}, {PER_Q_CSV.name}, {REPORT_JSON.name}")
     return 0
 

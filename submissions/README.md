@@ -17,7 +17,7 @@ This directory provides a single, consistent index for every weekly task submitt
 | :---: | :---: | :--- | :--- | :--- |
 | **Week 01** | `14 Dec 2026` | Collect permitted enterprise documents, define supported formats, access boundaries, exclusions, and representative Q&A set | `20` manifest docs (`12` Tier A + `8` Tier B), `10` exclusions, `45` golden Q&A, `85` checks `PASS`, `87 passed` pytest snapshot | [week-01/](week-01/README.md) · tag `week-01` |
 | **Week 02** | `21 Dec 2026` | Extract text, headings, page numbers & metadata; implement format-specific loaders; validate sampled passages against originals | `18` files, `49` parts (`23` text + `26` table), `24/24` Tier A tables, `69` headings, `4,698` clean words, `12/12 PASS` (`100.0%`), `93 passed` pytest | [week-02/](week-02/README.md) · tag `week-02` |
-| **Week 03** | `28 Dec 2026` | Compare chunk sizes and overlap using labeled evidence passages; measure retrieval recall and context fragmentation | `8` configs × `3` retrievers, `19` Qs / `34` verbatim passages; `900/150` ★ hits `91.2%` R@5, `89.5%` R@3, `0.0%` splits, `65.3%` P@5, `96 passed` pytest | [week-03/](week-03/README.md) · tag `week-03` |
+| **Week 03** | `28 Dec 2026` | Compare chunk sizes and overlap using labeled evidence passages; measure retrieval recall and context fragmentation | `8` configs × `3` retrievers, `19` Qs / `40` verbatim passages (`v2.0`); `900/150` ★ hits `90.9%` R@5, `89.8%` R@3, `30.5%` EvP@5, `0.0%` splits, `100.0%` tbl headers (`1800/0` raw comp `80.45` on compact `15/17` unsplit pages), `96 passed` pytest | [week-03/](week-03/README.md) · tag `week-03` |
 
 ## Major Project Documentation
 
